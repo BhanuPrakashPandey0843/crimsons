@@ -1,0 +1,226 @@
+/*
+  Splash timeline (seconds)
+  0.00  veil lifts from a deeper crimson to #97072b
+  0.30  "crimson" resolves out of blur while its tracking tightens into place
+  1.25  "by lavanya" cascades in, one letter at a time
+  3.50  lockup and overlay dissolve, revealing the site (home-reveal in globals.css)
+  4.40  overlay is removed from the layout
+*/
+
+.splash {
+  --crimson: #97072b;
+  --ivory: #f5f3f4;
+  --veil: #620520;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: inline-size;
+  background-color: var(--crimson);
+  color: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+  animation: splash-exit 900ms cubic-bezier(0.65, 0, 0.35, 1) 3500ms both;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background-color: var(--veil);
+  pointer-events: none;
+  animation: veil-lift 1800ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.ambient {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(245 243 244 / 0.08), transparent 70%);
+  animation:
+    ambient-in 3000ms ease-out both,
+    ambient-drift 12000ms ease-in-out both alternate;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Lockup scale. vw is the fallback; cqi tracks the splash width once supported. */
+.lockup {
+  --size: clamp(4rem, 15.5vw, 16rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--size) * 0.12);
+  text-align: center;
+  animation: lockup-out 900ms cubic-bezier(0.65, 0, 0.35, 1) 3500ms both;
+}
+
+@supports (width: 1cqi) {
+  .lockup {
+    --size: clamp(4rem, 15.5cqi, 16rem);
+  }
+}
+
+/* Primary wordmark: Bodoni Moda Regular, lowercase. */
+.wordmark {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", "Bodoni 72", Didot, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: var(--size);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  padding-left: 0.01em; /* mirrors trailing tracking so the ink stays optically centred */
+  white-space: nowrap;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: geometricPrecision;
+  will-change: opacity, filter, transform;
+  animation: wordmark-in 2200ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+
+/* Secondary line: Poppins SemiBold Italic, sized as a fraction of the wordmark. */
+.byline {
+  margin: 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.75rem, calc(var(--size) * 0.16), 1.5rem);
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em; /* balances the trailing tracking */
+  white-space: nowrap;
+}
+
+.char {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(0, 0.35em, 0);
+  animation: char-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(1250ms + var(--i) * 50ms);
+}
+
+@keyframes veil-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0);
+  }
+}
+
+@keyframes wordmark-in {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+    transform: translate3d(0, 0.03em, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.01em;
+    padding-left: 0.01em;
+    transform: none;
+  }
+}
+
+@keyframes char-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, 0.35em, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes lockup-out {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes splash-exit {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: keep the sequence and the brand, drop blur, drift, tracking and scale. */
+@media (prefers-reduced-motion: reduce) {
+  .veil {
+    animation: veil-lift 600ms ease both;
+  }
+
+  .ambient {
+    animation: none;
+  }
+
+  .lockup {
+    animation: none;
+  }
+
+  .wordmark {
+    animation: fade-in 800ms ease 100ms both;
+    padding-left: 0.01em;
+  }
+
+  .char {
+    animation: fade-in 600ms ease both;
+    animation-delay: calc(500ms + var(--i) * 20ms);
+    filter: none;
+    transform: none;
+  }
+
+  .splash {
+    animation: splash-exit 600ms ease 1600ms both;
+  }
+}
