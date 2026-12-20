@@ -1,0 +1,237 @@
+.section {
+  position: relative;
+  padding: clamp(6rem, 14vw, 11rem) clamp(1.25rem, 4vw, 3.5rem) clamp(6rem, 14vw, 10rem);
+  overflow: hidden;
+  background-color: var(--brand-ivory);
+  color: var(--brand-crimson);
+}
+
+/* A dashed stitch runs along the top edge, where the hero hands over to the shelf. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0 clamp(1.25rem, 4vw, 3.5rem) auto;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--brand-crimson) 0 5px, transparent 5px 9px);
+  opacity: 0.45;
+}
+
+.inner {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: clamp(3.5rem, 11vw, 11rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.em {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.sub {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--ink-soft);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 2vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 32rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On desktop the even columns sit lower, so the row reads as a staggered shelf. */
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-bottom: 5rem;
+  }
+
+  .item:nth-child(even) {
+    transform: translateY(5rem);
+  }
+}
+
+.item {
+  min-width: 0;
+}
+
+/*
+  The tile owns the two cover colours. At rest the object is crimson on a faint
+  crimson tint; on hover the ground fills crimson and the object turns white.
+*/
+.card {
+  --cover-solid: var(--brand-crimson);
+  --cover-line: var(--brand-ivory);
+  --tile: rgb(151 7 43 / 0.05);
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  color: var(--brand-crimson);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    --cover-solid: var(--brand-ivory);
+    --cover-line: var(--brand-crimson);
+    --tile: var(--brand-crimson);
+  }
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  overflow: hidden;
+  background-color: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: background-color 800ms var(--brand-ease);
+}
+
+/* A dashed frame that appears on hover, like a stitched border around the tile. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0.85rem;
+  border: 1px dashed var(--brand-ivory);
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  transition:
+    opacity 700ms var(--brand-ease),
+    transform 900ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .card:hover .art::after {
+    opacity: 0.55;
+    transform: none;
+  }
+}
+
+.cover {
+  width: 68%;
+  transform-origin: 50% 60%;
+  transition: transform 1400ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .card:hover .cover {
+    transform: scale(1.04) rotate(-1.5deg);
+  }
+}
+
+.number,
+.tag {
+  position: absolute;
+  top: 0.9rem;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.number {
+  right: 0.9rem;
+  color: var(--cover-solid);
+  transition: color 700ms var(--brand-ease);
+}
+
+.tag {
+  left: 0.9rem;
+  z-index: 1;
+  padding: 0.35rem 0.7rem;
+  background-color: var(--cover-solid);
+  color: var(--cover-line);
+  transition:
+    background-color 700ms var(--brand-ease),
+    color 700ms var(--brand-ease);
+}
+
+.meta {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.format {
+  margin: 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.note {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.price {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .art::after,
+  .cover,
+  .number,
+  .tag {
+    transition: none;
+  }
+
+  .card:hover .cover {
+    transform: none;
+  }
+}

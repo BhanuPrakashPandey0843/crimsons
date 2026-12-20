@@ -1,0 +1,633 @@
+/*
+  The counter. A white ground after the crimson washing line, with every piece
+  priced and ready to take home. Cards follow the shelf's rules (a tinted tile
+  that fills crimson on hover while the drawn object flips, and a stitched
+  frame that appears around it) and add one idea of their own: the price hangs
+  from the tile on a thread, like the tag on a garment.
+*/
+.section {
+  position: relative;
+  padding: clamp(6rem, 14vw, 11rem) clamp(1.25rem, 4vw, 3.5rem) clamp(6rem, 14vw, 10rem);
+  overflow: hidden;
+  background-color: var(--brand-ivory);
+  color: var(--brand-crimson);
+}
+
+/* A dashed stitch along the top edge, where the crimson line hands over to the counter. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0 clamp(1.25rem, 4vw, 3.5rem) auto;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--brand-crimson) 0 5px, transparent 5px 9px);
+  opacity: 0.45;
+}
+
+.inner {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+}
+
+/* ---------- Head ---------- */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: clamp(3.25rem, 9.5vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.em {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.sub {
+  margin: 0;
+  max-width: 32ch;
+  color: var(--ink-soft);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+}
+
+/* ---------- Filters ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+  padding-block: 0.6rem;
+  border-block: 1px solid var(--hairline);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 2.4vw, 2.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.7rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.125rem, 1.5vw, 1.4rem);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+/* The same dashed rule the navigation uses: it draws in from the right and sweeps left. */
+.filter::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.2rem;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 700ms var(--brand-ease);
+}
+
+.filter:hover::after,
+.filter:focus-visible::after,
+.filter[aria-pressed="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.filter:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.filterCount {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 600;
+  opacity: 0.6;
+  transition: opacity 500ms var(--brand-ease);
+}
+
+.filter[aria-pressed="true"] .filterCount {
+  opacity: 1;
+}
+
+.toolbarSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ---------- Grid ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3.5rem, 6vw, 5rem) clamp(1rem, 2vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 36rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On desktop the middle column sits lower, so each row reads as a staggered shelf. */
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: 4.5rem;
+  }
+
+  .item:nth-child(3n + 2) {
+    margin-top: 4.5rem;
+  }
+}
+
+.item {
+  min-width: 0;
+}
+
+.empty {
+  max-width: 32ch;
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.2;
+}
+
+/* ---------- One piece ---------- */
+
+/*
+  The card owns the two cover colours, like the shelf's tile. At rest the object
+  is crimson on a faint crimson tint; on hover the ground fills crimson and the
+  object, the tag and the thread all turn white. Keyboard focus does the same.
+*/
+.card {
+  --cover-solid: var(--brand-crimson);
+  --cover-line: var(--brand-ivory);
+  --tile: rgb(151 7 43 / 0.05);
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  color: var(--brand-crimson);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    --cover-solid: var(--brand-ivory);
+    --cover-line: var(--brand-crimson);
+    --tile: var(--brand-crimson);
+  }
+}
+
+.card:has(:focus-visible) {
+  --cover-solid: var(--brand-ivory);
+  --cover-line: var(--brand-crimson);
+  --tile: var(--brand-crimson);
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  padding: clamp(3.25rem, 7vw, 4.25rem) clamp(1.25rem, 3vw, 2.25rem) clamp(1.75rem, 3vw, 2.5rem);
+  overflow: hidden;
+  background-color: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: background-color 800ms var(--brand-ease);
+}
+
+/* A dashed frame that appears when the tile fills, like a stitched border. */
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0.85rem;
+  border: 1px dashed var(--brand-ivory);
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  transition:
+    opacity 700ms var(--brand-ease),
+    transform 900ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .card:hover .plate::after {
+    opacity: 0.55;
+    transform: none;
+  }
+}
+
+.card:has(:focus-visible) .plate::after {
+  opacity: 0.55;
+  transform: none;
+}
+
+.cover {
+  width: 60%;
+  transform-origin: 50% 60%;
+  transition:
+    transform 1400ms var(--brand-ease),
+    opacity 700ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .card:hover .cover {
+    transform: scale(1.04) rotate(-1.5deg);
+  }
+}
+
+/* ---------- A photograph from the admin panel: crimson at rest, true colour on hover ---------- */
+
+.photo {
+  object-fit: cover;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  background-color: var(--brand-crimson);
+  mix-blend-mode: color;
+  transition: opacity 900ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .card:hover .wash {
+    opacity: 0;
+  }
+}
+
+.card:has(:focus-visible) .wash {
+  opacity: 0;
+}
+
+/* ---------- Labels on the tile ---------- */
+
+.label,
+.number {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cover-solid);
+  transition: color 700ms var(--brand-ease);
+}
+
+/* The corner label is an outline, so it reads apart from the filled price tag. */
+.label {
+  top: 0.9rem;
+  left: 0.9rem;
+  padding: 0.35rem 0.7rem;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.number {
+  bottom: 0.9rem;
+  left: 0.9rem;
+}
+
+/* ---------- The swing tag ---------- */
+
+.hang {
+  position: absolute;
+  top: 0;
+  right: clamp(0.9rem, 2.2vw, 1.4rem);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 0;
+}
+
+/* The thread runs from the top edge, through the hole in the tag. */
+.thread {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 1px;
+  height: 2.2rem;
+  background-color: var(--cover-solid);
+  transition: background-color 700ms var(--brand-ease);
+}
+
+.tag {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 4.5rem;
+  margin-top: 1.5rem;
+  padding: 1.3rem 0.8rem 0.65rem;
+  background-color: var(--cover-solid);
+  color: var(--cover-line);
+  /* A luggage-tag outline: the top corners are cut. */
+  clip-path: polygon(22% 0, 78% 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+  transform-origin: 50% 0.7rem;
+  transition:
+    background-color 700ms var(--brand-ease),
+    color 700ms var(--brand-ease);
+}
+
+/* The punched hole shows whatever is behind the tag, so it takes the tile's colour. */
+.hole {
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--cover-line);
+  transform: translateX(-50%);
+  transition: background-color 700ms var(--brand-ease);
+}
+
+.priceNow {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.priceWas {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: line-through;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+/* It swings once, damped, as the card lands. */
+.card[data-drawn="true"] .hang {
+  animation: swing 2.6s ease-in-out 0.9s both;
+}
+
+@media (hover: hover) {
+  .card:hover .tag {
+    animation: wobble 1.4s ease-in-out;
+  }
+}
+
+@keyframes swing {
+  0% {
+    rotate: 0deg;
+  }
+  18% {
+    rotate: -9deg;
+  }
+  38% {
+    rotate: 6deg;
+  }
+  58% {
+    rotate: -3.5deg;
+  }
+  78% {
+    rotate: 1.6deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes wobble {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -5deg;
+  }
+  55% {
+    rotate: 3deg;
+  }
+  80% {
+    rotate: -1deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* ---------- Sold out and coming soon ---------- */
+
+.card[data-state="soldout"] .cover,
+.card[data-state="soon"] .cover {
+  opacity: 0.4;
+}
+
+/* A stitched stamp across the drawing, tilted like it was pressed on by hand. */
+.stamp {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  z-index: 1;
+  padding: 0.55rem 1.4rem;
+  border: 1px dashed currentColor;
+  background-color: var(--cover-line);
+  color: var(--cover-solid);
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  transition:
+    background-color 700ms var(--brand-ease),
+    color 700ms var(--brand-ease);
+}
+
+/* ---------- Caption ---------- */
+
+.meta {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.format {
+  margin: 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.note {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.stock {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------- Buy ---------- */
+
+.buy {
+  min-height: 3.25rem;
+}
+
+.buyPane {
+  display: block;
+}
+
+.add {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 3.25rem;
+  padding: 0;
+  border: 0;
+  background-color: var(--brand-crimson);
+  color: var(--brand-ivory);
+  box-shadow: inset 0 0 0 1px var(--brand-crimson);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.125rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 600ms var(--brand-ease),
+    color 600ms var(--brand-ease);
+}
+
+/* A stitched frame inside the button, drawn in on hover. */
+.add::before {
+  content: "";
+  position: absolute;
+  inset: 0.3rem;
+  border: 1px dashed currentColor;
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+  transition:
+    opacity 600ms var(--brand-ease),
+    transform 800ms var(--brand-ease);
+}
+
+@media (hover: hover) {
+  .add:not(:disabled):hover {
+    background-color: var(--brand-ivory);
+    color: var(--brand-crimson);
+  }
+
+  .add:not(:disabled):hover::before {
+    opacity: 0.5;
+    transform: none;
+  }
+}
+
+.add:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.add:focus-visible {
+  outline: 2px solid var(--brand-crimson);
+  outline-offset: 3px;
+}
+
+/* Unavailable: an outline with no fill, so it reads as closed rather than broken. */
+.add:disabled {
+  background-color: transparent;
+  color: var(--brand-crimson);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.addLabel {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .plate::after,
+  .cover,
+  .wash,
+  .label,
+  .number,
+  .thread,
+  .tag,
+  .hole,
+  .stamp,
+  .add,
+  .add::before,
+  .filter::after,
+  .filterCount {
+    transition: none;
+  }
+
+  .card[data-drawn="true"] .hang,
+  .card:hover .tag {
+    animation: none;
+  }
+
+  .card:hover .cover {
+    transform: none;
+  }
+}

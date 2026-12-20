@@ -1,0 +1,216 @@
+/*
+  A crimson interlude. The track is three screens tall; the stage inside it is
+  pinned to the viewport, and the sentence fills in word by word with scroll.
+*/
+.section {
+  position: relative;
+  background-color: var(--brand-crimson);
+  color: var(--brand-ivory);
+}
+
+.track {
+  position: relative;
+  height: 300vh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100rem;
+  padding-inline: clamp(1.25rem, 6vw, 3rem);
+  text-align: center;
+}
+
+/* Wide screens: keep the sentence clear of the pieces in the margins. */
+@media (min-width: 60rem) {
+  .copy {
+    padding-inline: clamp(8rem, 17vw, 20rem);
+  }
+}
+
+.statement {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: clamp(2.1rem, 5.4vw, 6.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+.words {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  margin-right: 0.26em;
+  will-change: opacity, transform;
+}
+
+/* Accent words: the same break into the secondary face as everywhere else. */
+.accent {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.9em;
+  letter-spacing: -0.04em;
+}
+
+.sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin: clamp(1.75rem, 4vh, 3rem) 0 0;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.signLine {
+  width: 3.5rem;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+}
+
+/* ---------- Pieces in the margins (wide screens only) ---------- */
+
+.piece {
+  /* On crimson, the objects invert: white bodies, crimson lines. */
+  --cover-solid: var(--brand-ivory);
+  --cover-line: var(--brand-crimson);
+  --cover-delay: 0ms;
+  position: absolute;
+  z-index: 0;
+  display: none;
+  will-change: transform;
+}
+
+@media (min-width: 60rem) {
+  .piece {
+    display: block;
+  }
+}
+
+.bookPiece {
+  top: 14%;
+  left: clamp(1.5rem, 4vw, 5rem);
+  width: clamp(6rem, 11vw, 13rem);
+}
+
+.printPiece {
+  top: 36%;
+  right: clamp(1.5rem, 4vw, 5rem);
+  width: clamp(6.5rem, 12vw, 14rem);
+}
+
+/* ---------- Scroll hint and progress ---------- */
+
+.hint {
+  position: absolute;
+  bottom: 4.5rem;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hintLine {
+  width: 1px;
+  height: 2.75rem;
+  background: repeating-linear-gradient(180deg, currentColor 0 5px, transparent 5px 9px);
+  transform-origin: top center;
+  animation: hint-pulse 2.4s var(--brand-ease) infinite;
+}
+
+.bar {
+  position: absolute;
+  right: clamp(1.25rem, 4vw, 3.5rem);
+  bottom: 2rem;
+  left: clamp(1.25rem, 4vw, 3.5rem);
+  z-index: 1;
+  height: 1px;
+  background-color: rgb(245 243 244 / 0.25);
+}
+
+.barFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--brand-ivory);
+  transform-origin: left center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes hint-pulse {
+  0% {
+    opacity: 0.2;
+    transform: scaleY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0.2;
+    transform: scaleY(1);
+  }
+}
+
+/* Reduced motion: one calm screen, the whole sentence at full strength. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: 6rem;
+  }
+
+  .word,
+  .sign,
+  .piece {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hint,
+  .bar {
+    display: none;
+  }
+}

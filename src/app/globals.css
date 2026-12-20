@@ -11,8 +11,8 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-heading);
   --font-accent: var(--font-accent);
-  --color-crimson: #97072b;
-  --color-ivory: #f5f3f4;
+  --color-crimson: var(--brand-crimson);
+  --color-ivory: var(--brand-ivory);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -130,4 +130,52 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Brand tokens as plain custom properties, so CSS modules can use them as well as utilities. */
+:root {
+  --brand-crimson: #97072b;
+  --brand-ivory: #f5f3f4;
+  --brand-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --brand-ease-curtain: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Anchored sections land clear of the fixed navigation bar. */
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+/*
+  White-primary theme. Premium White is the ground, Crimson is the ink and the
+  accent. These come last so they win over the default shadcn tokens above.
+  Every tint is just one of the two brand colours at a lower opacity.
+*/
+:root {
+  --background: #f5f3f4;
+  --foreground: #97072b;
+  --card: #f5f3f4;
+  --card-foreground: #97072b;
+  --popover: #f5f3f4;
+  --popover-foreground: #97072b;
+  --primary: #97072b;
+  --primary-foreground: #f5f3f4;
+  --secondary: rgb(151 7 43 / 0.06);
+  --secondary-foreground: #97072b;
+  --muted: rgb(151 7 43 / 0.06);
+  --muted-foreground: rgb(151 7 43 / 0.76);
+  --accent: rgb(151 7 43 / 0.08);
+  --accent-foreground: #97072b;
+  --destructive: #97072b;
+  --border: rgb(151 7 43 / 0.16);
+  --input: rgb(151 7 43 / 0.16);
+  --ring: #97072b;
+  --hairline: rgb(151 7 43 / 0.16);
+  --ink-soft: rgb(151 7 43 / 0.78);
+
 }

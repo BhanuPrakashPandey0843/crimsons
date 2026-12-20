@@ -1,0 +1,309 @@
+/* ---------- Skip link ---------- */
+
+.skip {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 80;
+  padding: 0.75rem 1.125rem;
+  background-color: var(--brand-ivory);
+  color: var(--brand-crimson);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1rem;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 500ms var(--brand-ease);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: none;
+}
+
+/* ---------- Bar ---------- */
+
+/*
+  Ink, ground and chip colours are all driven by data attributes written by the
+  component (data-tone from useNavTone, data-scrolled and data-menu from state),
+  so every state change is one CSS transition rather than a re-render.
+*/
+.header {
+  --chip-bg: var(--brand-crimson);
+  --chip-ink: var(--brand-ivory);
+
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  color: var(--brand-ivory);
+  background-color: transparent;
+  transition:
+    color 700ms var(--brand-ease),
+    background-color 700ms var(--brand-ease);
+  animation: nav-in 1.2s var(--brand-ease) 4s both;
+}
+
+.header[data-tone="light"] {
+  --chip-bg: var(--brand-ivory);
+  --chip-ink: var(--brand-crimson);
+  color: var(--brand-crimson);
+}
+
+.header[data-scrolled="true"][data-tone="dark"] {
+  background-color: var(--brand-crimson);
+}
+
+.header[data-scrolled="true"][data-tone="light"] {
+  background-color: var(--brand-ivory);
+}
+
+/* While the menu is open the overlay supplies the ground, so the bar goes transparent. */
+.header[data-menu="open"],
+.header[data-menu="open"][data-tone="light"],
+.header[data-menu="open"][data-scrolled="true"][data-tone="light"],
+.header[data-menu="open"][data-scrolled="true"][data-tone="dark"] {
+  --chip-bg: var(--brand-ivory);
+  --chip-ink: var(--brand-crimson);
+  color: var(--brand-ivory);
+  background-color: transparent;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: 6.5rem;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  transition: height 700ms var(--brand-ease);
+}
+
+.header[data-scrolled="true"] .bar {
+  height: 4.5rem;
+}
+
+/* ---------- Brand ---------- */
+
+.brand {
+  display: inline-flex;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.brand:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+.wordmark {
+  display: inline-block;
+  font-size: clamp(1.75rem, 2.4vw, 2.375rem);
+  letter-spacing: 0.01em;
+  transform-origin: left center;
+  transition: transform 700ms var(--brand-ease);
+}
+
+.header[data-scrolled="true"] .wordmark {
+  transform: scale(0.8);
+}
+
+/* ---------- Desktop links ---------- */
+
+.nav {
+  display: none;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 2.8vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dashed rule that draws in from the right and sweeps to the left on hover:
+   the stitch is the one thread that runs through the whole interface. */
+.link {
+  position: relative;
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: inherit;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 700ms var(--brand-ease);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.link:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+}
+
+.bag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.bag:focus-visible,
+.toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background-color: var(--chip-bg);
+  color: var(--chip-ink);
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color 700ms var(--brand-ease),
+    color 700ms var(--brand-ease);
+}
+
+/* ---------- Menu toggle (mobile) ---------- */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toggleLabel {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Two hairlines that become a cross: the thread closing up. */
+.toggleMark {
+  position: relative;
+  display: block;
+  width: 1.5rem;
+  height: 0.75rem;
+}
+
+.toggleMark span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transition: transform 700ms var(--brand-ease);
+}
+
+.toggleMark span:first-child {
+  transform: translateY(-5px);
+}
+
+.toggleMark span:last-child {
+  transform: translateY(5px);
+}
+
+.toggle[aria-expanded="true"] .toggleMark span:first-child {
+  transform: rotate(45deg);
+}
+
+.toggle[aria-expanded="true"] .toggleMark span:last-child {
+  transform: rotate(-45deg);
+}
+
+/* ---------- Scroll progress: the thread, drawn as the page is read ---------- */
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+}
+
+/* ---------- Breakpoints ---------- */
+
+@media (min-width: 60rem) {
+  .nav {
+    display: block;
+  }
+
+  .toggle {
+    display: none;
+  }
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    animation: none;
+  }
+
+  .toggleMark span,
+  .wordmark,
+  .link::after,
+  .count {
+    transition: none;
+  }
+}

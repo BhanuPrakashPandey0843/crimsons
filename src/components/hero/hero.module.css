@@ -1,0 +1,496 @@
+/*
+  Hero timeline (seconds). The splash dissolves between 3.5s and 4.4s, so the
+  hero begins as it clears:
+  3.8   thread field fades in and starts to move
+  4.0   navigation settles in (site-nav.module.css)
+  4.15  headline lines rise from their masks, 140ms apart
+  4.2   the wordmark resolves letter by letter, 90ms apart
+  4.3   desk pieces rise into place, 180ms apart, then draw (covers.module.css)
+  4.5   lede, then actions
+  4.9   the badge turns in, then the index
+*/
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: clamp(7rem, 14vh, 9rem);
+  overflow: hidden;
+  background-color: var(--brand-ivory);
+  color: var(--brand-crimson);
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  animation: field-in 2.6s var(--brand-ease) 3.8s forwards;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2rem, 5vh, 3.5rem);
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  padding-bottom: clamp(1.5rem, 4vh, 3rem);
+}
+
+.grid {
+  display: grid;
+  width: 100%;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+@media (min-width: 60rem) {
+  .grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1.5rem, 3vh, 2.25rem);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: clamp(3rem, 7.4vw, 8rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.028em;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+/* Each line is masked so it rises from its own baseline. The padding keeps
+   ascenders and descenders inside the mask; the negative margin keeps the
+   line box exactly as tall as the text alone. */
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0 0.14em;
+  margin: -0.06em 0 -0.14em;
+}
+
+.lineInner {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+  animation: line-rise 1.6s var(--brand-ease) both;
+  animation-delay: calc(4.15s + var(--i) * 0.14s);
+}
+
+/* Accent words switch to the secondary face: the one place the layout breaks
+   the Bodoni line on purpose. */
+.accent {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-soft);
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
+  line-height: 1.6;
+  animation: fade-up 1.4s var(--brand-ease) 4.5s both;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  animation: fade-up 1.4s var(--brand-ease) 4.7s both;
+}
+
+/* Primary: a solid crimson block that fills with white on hover, leaving a crimson outline. */
+.primary {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0 2rem;
+  overflow: hidden;
+  border: 1px solid var(--brand-crimson);
+  background-color: var(--brand-crimson);
+  color: var(--brand-ivory);
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 600ms var(--brand-ease);
+}
+
+.primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--brand-ivory);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 800ms var(--brand-ease);
+}
+
+.primary:hover,
+.primary:focus-visible {
+  color: var(--brand-crimson);
+}
+
+.primary:hover::before,
+.primary:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.primary:focus-visible {
+  outline: 2px solid var(--brand-crimson);
+  outline-offset: 3px;
+}
+
+/* Secondary: the stitched underline used across the site. */
+.secondary {
+  position: relative;
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: inherit;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.secondary::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 700ms var(--brand-ease);
+}
+
+.secondary:hover::after,
+.secondary:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.secondary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+/* ---------- The desk: three pieces fanned out ---------- */
+
+.stack {
+  --cover-delay: 4300ms;
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 1 / 1.08;
+  justify-self: center;
+}
+
+@media (min-width: 40rem) {
+  .stack {
+    width: min(100%, 34rem);
+  }
+}
+
+.piece {
+  position: absolute;
+  width: 56%;
+  transform: rotate(var(--r));
+  animation: piece-in 1.8s var(--brand-ease) both;
+  animation-delay: calc(4.3s + var(--i) * 0.18s);
+}
+
+.book {
+  --r: -8deg;
+  top: 6%;
+  left: 0;
+}
+
+.diary {
+  --r: 7deg;
+  top: 0;
+  right: 0;
+}
+
+/* The print sits in front. Its paper hides the edges of the two behind it. */
+.print {
+  --r: -2deg;
+  top: 24%;
+  left: 21%;
+  z-index: 2;
+  width: 58%;
+}
+
+.float {
+  animation: drift 8s ease-in-out infinite alternate;
+  animation-delay: calc(6.5s + var(--i) * -2.3s);
+}
+
+/* Rotating "drop" sticker, set on the corner of the desk. */
+.badge {
+  position: absolute;
+  right: -2%;
+  bottom: 4%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(5.25rem, 9vw, 8.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--brand-crimson);
+  color: var(--brand-ivory);
+  animation: badge-in 1.2s var(--brand-ease) 4.9s both;
+}
+
+.badgeRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: spin 22s linear infinite;
+}
+
+.badgeRing text {
+  fill: currentColor;
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 14.5px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.badgeCore {
+  position: relative;
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Index: the shop's contents, like the page of a book ---------- */
+
+.index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1rem, 2vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.indexItem {
+  min-width: 0;
+  border-top: 1px solid var(--hairline);
+  animation: fade-up 1.2s var(--brand-ease) both;
+  animation-delay: calc(5s + var(--i) * 0.1s);
+}
+
+.indexLink {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.9rem 0;
+  color: inherit;
+  text-decoration: none;
+  transition: padding-left 700ms var(--brand-ease);
+}
+
+.indexLink:hover,
+.indexLink:focus-visible {
+  padding-left: 0.6rem;
+}
+
+.indexLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.indexNo {
+  font-family: var(--font-accent), "Poppins", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.indexLabel {
+  font-family: var(--font-heading), "Bodoni Moda", serif;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Giant wordmark on the bottom edge ---------- */
+
+.giant {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  font-family: var(--font-heading), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  font-size: 25.5vw;
+  font-weight: 400;
+  line-height: 0.76;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.letter {
+  display: inline-block;
+  animation: letter-in 1.8s var(--brand-ease) both;
+  animation-delay: calc(4.2s + var(--i) * 0.09s);
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes line-rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate3d(0, 0.3em, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* The pieces rise from below, turning a little further than they settle. */
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 70px, 0) rotate(calc(var(--r) * 2.4)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r));
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(0, -10px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 40rem) {
+  .badge {
+    right: 0;
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field {
+    animation: field-in 0.6s ease 0.2s forwards;
+  }
+
+  .lineInner,
+  .lede,
+  .actions,
+  .letter,
+  .badge,
+  .indexItem {
+    animation: none;
+    transform: none;
+    filter: none;
+  }
+
+  .piece {
+    animation: none;
+    transform: rotate(var(--r));
+  }
+
+  .float,
+  .badgeRing {
+    animation: none;
+  }
+
+  .indexLink {
+    transition: none;
+  }
+}

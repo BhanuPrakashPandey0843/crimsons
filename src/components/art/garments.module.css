@@ -1,0 +1,44 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The fill follows the card's --fill custom property, so hovering the card fills the garment. */
+.fill {
+  fill: currentColor;
+  fill-opacity: var(--fill, 0);
+  transition: fill-opacity 900ms var(--brand-ease) 150ms;
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.8s var(--brand-ease);
+}
+
+/* Held back until the card scrolls into view, then drawn in. */
+.svg[data-drawn="false"] .line {
+  stroke-dashoffset: 1;
+}
+
+.seam {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 3 6;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none;
+  }
+}

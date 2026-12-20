@@ -1,0 +1,111 @@
+/*
+  Covers take their colours from two custom properties that the product tile
+  owns: --cover-solid (crimson at rest) and --cover-line (white at rest). The
+  tile swaps them on hover, so one rule here inverts every drawing.
+*/
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Filled shapes: the body of a diary, a book, a card. */
+.block {
+  fill: var(--cover-solid, #97072b);
+  opacity: 0;
+  transition: fill 700ms var(--brand-ease);
+}
+
+/* The print is a paper sheet, so its block takes the ground colour instead. */
+.cover[data-kind="print"] .block {
+  fill: var(--cover-line, #f5f3f4);
+}
+
+/* Strokes. "line" sits on top of a solid block; "ink" sits on the tile ground. */
+.line,
+.ink,
+.stitch {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 700ms var(--brand-ease);
+}
+
+.line {
+  stroke: var(--cover-line, #f5f3f4);
+}
+
+.ink {
+  stroke: var(--cover-solid, #97072b);
+}
+
+/* In the desk set the pencil overlaps the notebook, so its body is filled with the ground. */
+.cover[data-kind="set"] .ink {
+  fill: var(--cover-line, #f5f3f4);
+  transition:
+    stroke 700ms var(--brand-ease),
+    fill 700ms var(--brand-ease);
+}
+
+.stitch {
+  stroke-dasharray: 4 7;
+  opacity: 0;
+}
+
+/* Each stroke starts undrawn: dash length equals path length (pathLength is 1). */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.cover[data-drawn="true"] .block {
+  animation: block-in 900ms var(--brand-ease) forwards;
+  animation-delay: calc(var(--cover-delay, 0ms) + var(--n, 0) * 90ms);
+}
+
+.cover[data-drawn="true"] .draw {
+  animation: draw 1700ms var(--brand-ease) forwards;
+  animation-delay: calc(var(--cover-delay, 0ms) + 350ms + var(--n, 0) * 110ms);
+}
+
+.cover[data-drawn="true"] .stitch {
+  animation: block-in 1200ms var(--brand-ease) forwards;
+  animation-delay: calc(var(--cover-delay, 0ms) + 350ms + var(--n, 0) * 110ms);
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes block-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: the drawing is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .stitch {
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .draw {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+
+  .block,
+  .line,
+  .ink {
+    transition: none;
+  }
+}
