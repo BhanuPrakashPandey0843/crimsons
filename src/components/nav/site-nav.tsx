@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { NAV_LINKS } from "@/lib/site";
+import { openBag, useBag } from "@/lib/shop/bag-store";
 import { useNavTone } from "@/lib/use-nav-tone";
 import { MobileMenu } from "./mobile-menu";
 import styles from "./site-nav.module.css";
@@ -33,6 +34,7 @@ export function SiteNav() {
   const [compact, setCompact] = useState(false);
 
   const { scrollY, scrollYProgress } = useScroll();
+  const { count: bagCount } = useBag();
   const progressWidth = useTransform(scrollYProgress, (value) => `${value * 100}%`);
 
   useMotionValueEvent(scrollY, "change", (y) => setCompact(y > COMPACT_AFTER));
@@ -69,11 +71,24 @@ export function SiteNav() {
           </nav>
 
           <div className={styles.actions}>
-            <button type="button" className={styles.bag} aria-label="Bag, 0 items">
+            <button
+              type="button"
+              className={styles.bag}
+              aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}
+              aria-haspopup="dialog"
+              onClick={openBag}
+            >
               <span>bag</span>
-              <span className={styles.count} aria-hidden="true">
-                0
-              </span>
+              <m.span
+                key={bagCount}
+                className={styles.count}
+                aria-hidden="true"
+                initial={bagCount > 0 ? { scale: 1.7 } : false}
+                animate={{ scale: 1 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {bagCount}
+              </m.span>
             </button>
 
             <button

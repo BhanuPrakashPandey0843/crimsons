@@ -1,207 +1,199 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { Cover } from "@/components/art/covers";
-import { useBag, useBagQty } from "@/lib/shop/bag";
+import { addItem, openBag } from "@/lib/shop/bag-store";
 import { formatMoney } from "@/lib/shop/money";
-import type { ShopProduct } from "@/lib/shop/types";
-import { Stepper } from "./stepper";
+import type { ShopProduct, ShopSettings } from "@/lib/shop/types";
 import styles from "./shop.module.css";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-/** At or below this many units the card says how many are left. */
-const LOW_STOCK = 8;
+/** How long the button shows its confirmation, and how long before the bag opens. */
+const CONFIRM_MS = 2200;
+const OPEN_BAG_MS = 520;
 
-type CardState = "live" | "low" | "soldout" | "soon";
+type Availability = "ready" | "low" | "sold" | "soon";
+type Feedback = "idle" | "added" | "limit";
 
-function stateOf(product: ShopProduct): CardState {
+function availabilityOf(product: ShopProduct): Availability {
   if (product.comingSoon) return "soon";
-  if (product.stock <= 0) return "soldout";
-  if (product.stock <= LOW_STOCK) return "low";
-  return "live";
+  if (product.stock < 1) return "sold";
+  if (product.stock <= 5) return "low";
+  return "ready";
 }
 
 type ShopCardProps = {
   product: ShopProduct;
-  /** Place in the visible row, which sets how late the card rises behind its neighbours. */
   index: number;
-  /** Its number in the whole catalogue, so "no. 03" stays put when the filter changes. */
-  number: number;
+  settings: Pick<ShopSettings, "currency" | "locale" | "maxPerLine">;
 };
 
 /**
- * One piece on the counter. It rises out of a blur like every card on the
- * page, and its cover draws itself as it lands. Hovering fills the tile
- * crimson and flips the drawing, the same inversion as the shelf. What is
- * new is the swing tag: the price hangs from the top of the tile on a thread,
- * swings once as the card arrives, and wobbles when you point at it.
- *
- * The buy control is one place with two faces. "add to bag" turns into a
- * quantity stepper once the piece is in the bag, so there is never a second
- * control to hunt for, and focus follows the swap.
+ * One piece on the counter, set out as a specimen plate: a paper tag on a
+ * loop of thread, with a folded corner, measuring ticks down both edges and
+ * the object floating above a dashed floor. It rises out of a blur on scroll
+ * and its cover draws itself. On hover the plate inverts and the object lifts,
+ * and a strip rises from the bottom to add the piece to the bag.
  */
-export function ShopCard({ product, index, number }: ShopCardProps) {
+export function ShopCard({ product, index, settings }: ShopCardProps) {
   const reduce = useReducedMotion();
-  const { settings, add, setQty } = useBag();
-  const qty = useBagQty(product.id);
   const [drawn, setDrawn] = useState(false);
-  const titleId = useId();
+  const [feedback, setFeedback] = useState<Feedback>("idle");
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Set when a click swaps one control for the other, so focus can follow it.
-  const focusStepper = useRef(false);
-  const focusAdd = useRef(false);
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+      if (openTimer.current) clearTimeout(openTimer.current);
+    },
+    [],
+  );
 
-  const state = stateOf(product);
-  const canBuy = state === "live" || state === "low";
-  const max = Math.min(product.stock, settings.maxPerLine);
-  const atMax = qty > 0 && qty >= max;
-  const price = formatMoney(product.price, settings);
-  const was = product.compareAt ? formatMoney(product.compareAt, settings) : null;
+  const availability = availabilityOf(product);
+  const canBuy = availability === "ready" || availability === "low";
+  const money = (amount: number) => formatMoney(amount, settings.currency, settings.locale);
+  const number = String(product.position + 1).padStart(2, "0");
 
-  let stockNote: string | null = null;
-  if (atMax) {
-    stockNote = max === product.stock ? "that's every one we have" : `${max} an order at most`;
-  } else if (state === "low") {
-    stockNote = `only ${product.stock} left`;
+  function handleAdd() {
+    const result = addItem(product, settings);
+    if (result === "unavailable") return;
+
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    setFeedback(result === "limit" ? "limit" : "added");
+    resetTimer.current = setTimeout(() => setFeedback("idle"), CONFIRM_MS);
+
+    if (result === "added") {
+      if (openTimer.current) clearTimeout(openTimer.current);
+      openTimer.current = setTimeout(openBag, OPEN_BAG_MS);
+    }
   }
 
-  const handleAdd = () => {
-    focusStepper.current = true;
-    add(product);
-  };
+  const label =
+    availability === "soon"
+      ? "coming soon"
+      : availability === "sold"
+        ? "sold out"
+        : feedback === "added"
+          ? "in your bag"
+          : feedback === "limit"
+            ? "that's all we have"
+            : "add to bag";
 
-  const handleInc = () => setQty(product.id, qty + 1);
-
-  const handleDec = () => {
-    if (qty <= 1) focusAdd.current = true;
-    setQty(product.id, qty - 1);
-  };
-
-  const label = state === "soldout" ? "sold out" : state === "soon" ? "coming soon" : "add to bag";
+  const announcement =
+    feedback === "added"
+      ? `${product.name} added to your bag.`
+      : feedback === "limit"
+        ? `Your bag already holds every ${product.name} we can send.`
+        : "";
 
   return (
     <m.article
       className={styles.card}
-      data-state={state}
-      data-drawn={drawn || Boolean(reduce)}
-      aria-labelledby={titleId}
-      style={{ "--i": index } as CSSProperties}
-      initial={reduce ? false : { opacity: 0, y: 64, filter: "blur(10px)" }}
+      data-availability={availability}
+      initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(10px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       onViewportEnter={() => setDrawn(true)}
-      transition={{ duration: 1.2, delay: (index % 3) * 0.12, ease: EASE }}
+      transition={{ duration: 1.1, delay: (index % 4) * 0.09, ease: EASE }}
     >
+      {/* The loop of thread the plate hangs from. */}
+      <svg className={styles.loop} viewBox="0 0 40 28" aria-hidden="true" data-drawn={drawn}>
+        <path d="M20 27 C6 27 6 3 20 3 C34 3 34 27 20 27" pathLength={1} />
+      </svg>
+
       <div className={styles.plate}>
-        {product.imageUrl ? (
-          <>
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              sizes="(min-width: 64rem) 30vw, (min-width: 36rem) 45vw, 92vw"
-              className={styles.photo}
-              unoptimized
-            />
-            <span className={styles.wash} aria-hidden="true" />
-          </>
-        ) : (
-          <Cover kind={product.kind} drawn={drawn || Boolean(reduce)} className={styles.cover} />
-        )}
+        <span className={styles.hole} aria-hidden="true" />
+        <span className={styles.ruler} data-side="left" aria-hidden="true" />
+        <span className={styles.ruler} data-side="right" aria-hidden="true" />
 
-        {product.tag ? <span className={styles.label}>{product.tag}</span> : null}
-
+        {product.tag ? <span className={styles.tag}>{product.tag}</span> : null}
         <span className={styles.number} aria-hidden="true">
-          no. {String(number).padStart(2, "0")}
+          no. {number}
         </span>
 
-        {/* The swing tag. The price is read from the caption below, so this is decorative. */}
-        <div className={styles.hang} aria-hidden="true">
-          <span className={styles.thread} />
-          <div className={styles.tag}>
-            <span className={styles.hole} />
-            <span className={styles.priceNow}>{price}</span>
-            {was ? <span className={styles.priceWas}>{was}</span> : null}
+        <div className={styles.stage}>
+          <div className={styles.object}>
+            {product.imageUrl ? (
+              <Image
+                className={styles.photo}
+                src={product.imageUrl}
+                alt={product.name}
+                fill
+                sizes="(min-width: 64rem) 20vw, (min-width: 32rem) 40vw, 80vw"
+                unoptimized
+              />
+            ) : (
+              <Cover kind={product.kind} drawn={drawn || Boolean(reduce)} />
+            )}
           </div>
+          <span className={styles.floor} aria-hidden="true" />
         </div>
 
-        {state === "soldout" || state === "soon" ? (
-          <span className={styles.stamp} aria-hidden="true">
-            {state === "soldout" ? "sold out" : "coming soon"}
-          </span>
-        ) : null}
+        <div className={styles.quick}>
+          <button
+            type="button"
+            className={styles.add}
+            data-feedback={feedback}
+            disabled={!canBuy}
+            onClick={handleAdd}
+            aria-label={canBuy ? `Add ${product.name} to bag` : `${product.name}, ${label}`}
+          >
+            <span className={styles.addLabel}>{label}</span>
+            {canBuy ? (
+              feedback === "added" ? (
+                <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8.5 L6.5 12 L13 4.5" pathLength={1} />
+                </svg>
+              ) : feedback === "idle" ? (
+                <svg className={styles.mark} data-still viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 3 V13 M3 8 H13" pathLength={1} />
+                </svg>
+              ) : null
+            ) : null}
+          </button>
+        </div>
       </div>
 
       <div className={styles.meta}>
         <p className={styles.format}>{product.format}</p>
-        <h3 id={titleId} className={styles.name}>
-          {product.name}
-        </h3>
+        <h3 className={styles.name}>{product.name}</h3>
         <p className={styles.note}>{product.note}</p>
-        <p className="sr-only">
-          {price}
-          {was ? `, was ${was}` : ""}
-        </p>
-        {stockNote ? <p className={styles.stock}>{stockNote}</p> : null}
+
+        <div className={styles.row}>
+          <p className={styles.price}>
+            <span>{money(product.price)}</span>
+            {product.compareAt && product.compareAt > product.price ? (
+              <s className={styles.was}>
+                <span className={styles.srOnly}>was </span>
+                {money(product.compareAt)}
+              </s>
+            ) : null}
+          </p>
+
+          {availability === "low" ? (
+            <p className={styles.stock}>
+              <span className={styles.dots} aria-hidden="true">
+                {Array.from({ length: product.stock }, (_, dot) => (
+                  <span key={dot} />
+                ))}
+              </span>
+              only {product.stock} left
+            </p>
+          ) : availability === "sold" ? (
+            <p className={styles.stock}>sold out</p>
+          ) : availability === "soon" ? (
+            <p className={styles.stock}>coming soon</p>
+          ) : null}
+        </div>
       </div>
 
-      <div className={styles.buy}>
-        <AnimatePresence initial={false} mode="wait">
-          {qty > 0 && canBuy ? (
-            <m.div
-              key="stepper"
-              className={styles.buyPane}
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.32, ease: EASE }}
-            >
-              <Stepper
-                qty={qty}
-                max={max}
-                name={product.name}
-                caption="in your bag"
-                onInc={handleInc}
-                onDec={handleDec}
-                plusRef={(element) => {
-                  if (element && focusStepper.current) {
-                    focusStepper.current = false;
-                    element.focus({ preventScroll: true });
-                  }
-                }}
-              />
-            </m.div>
-          ) : (
-            <m.div
-              key="add"
-              className={styles.buyPane}
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.32, ease: EASE }}
-            >
-              <button
-                ref={(element) => {
-                  if (element && focusAdd.current) {
-                    focusAdd.current = false;
-                    element.focus({ preventScroll: true });
-                  }
-                }}
-                type="button"
-                className={styles.add}
-                disabled={!canBuy}
-                onClick={handleAdd}
-                aria-describedby={titleId}
-              >
-                <span className={styles.addLabel}>{label}</span>
-              </button>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <span className={styles.srOnly} role="status" aria-live="polite">
+        {announcement}
+      </span>
     </m.article>
   );
 }

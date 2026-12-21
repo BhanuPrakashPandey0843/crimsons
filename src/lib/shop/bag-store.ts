@@ -1,146 +1,223 @@
-import type { BagLine } from "./types";
+"use client";
+
+import { useMemo, useSyncExternalStore } from "react";
+import type { BagLine, ShopProduct, ShopSettings } from "./types";
 
 /**
- * The bag lives in the browser, in localStorage, and is read through
- * `useSyncExternalStore`. That keeps the server render and the first client
- * render identical (an empty bag) and then fills in the saved one, so there is
- * never a hydration mismatch. Changes in another tab arrive through the
- * `storage` event. If storage is blocked the bag still works for the visit.
+ * The bag. A tiny external store, read with useSyncExternalStore, so it needs
+ * no provider, never mismatches during hydration (the server always sees an
+ * empty bag), and stays in step across tabs. Lines persist in localStorage.
+ *
+ * Prices in the bag are snapshots for display only. Checkout must re-price
+ * every line on the server from the catalogue.
  */
 
-const KEY = "crimson.bag.v1";
-const KINDS: ReadonlySet<string> = new Set(["diary", "book", "print", "set"]);
+const STORAGE_KEY = "crimson.bag.v1";
 
-const EMPTY: readonly BagLine[] = [];
+type State = {
+  lines: readonly BagLine[];
+  open: boolean;
+};
 
-let current: readonly BagLine[] | null = null;
+const EMPTY: State = { lines: [], open: false };
+
+let state: State = EMPTY;
+let loaded = false;
 const listeners = new Set<() => void>();
-let watching = false;
 
 function isLine(value: unknown): value is BagLine {
   if (typeof value !== "object" || value === null) return false;
   const line = value as Record<string, unknown>;
-
   return (
     typeof line.id === "string" &&
     typeof line.name === "string" &&
     typeof line.format === "string" &&
     typeof line.kind === "string" &&
-    KINDS.has(line.kind) &&
-    (line.imageUrl === null || typeof line.imageUrl === "string") &&
-    Number.isInteger(line.unitPrice) &&
-    Number.isInteger(line.qty) &&
-    Number.isInteger(line.max) &&
-    (line.qty as number) >= 1 &&
-    (line.max as number) >= 1
+    (typeof line.imageUrl === "string" || line.imageUrl === null) &&
+    typeof line.unitPrice === "number" &&
+    typeof line.qty === "number" &&
+    typeof line.max === "number" &&
+    line.qty >= 1 &&
+    line.max >= 1
   );
 }
 
-function parse(raw: string | null): readonly BagLine[] {
-  if (!raw) return EMPTY;
-
+function parse(raw: string | null): BagLine[] {
+  if (!raw) return [];
   try {
     const data: unknown = JSON.parse(raw);
-    return Array.isArray(data) ? data.filter(isLine) : EMPTY;
+    if (!Array.isArray(data)) return [];
+    return data.filter(isLine).map((line) => ({ ...line, qty: Math.min(line.qty, line.max) }));
   } catch {
-    return EMPTY;
+    return [];
   }
 }
 
-function load(): readonly BagLine[] {
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
   try {
-    return parse(window.localStorage.getItem(KEY));
+    const lines = parse(window.localStorage.getItem(STORAGE_KEY));
+    if (lines.length > 0) state = { ...state, lines };
   } catch {
-    return EMPTY;
+    // Storage can be blocked (private mode, policy). The bag still works in memory.
   }
 }
 
-function notify() {
+function persist(lines: readonly BagLine[]) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  } catch {
+    // Ignored on purpose: see load().
+  }
+}
+
+function emit() {
   listeners.forEach((listener) => listener());
 }
 
-function commit(next: readonly BagLine[]) {
-  current = next;
-
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // Storage is blocked or full. The bag keeps working in memory.
-  }
-
-  notify();
+function setLines(lines: readonly BagLine[]) {
+  load();
+  state = { ...state, lines };
+  persist(lines);
+  emit();
 }
 
+/** Another tab changed the bag: take its version. */
 function onStorage(event: StorageEvent) {
-  // A null key means the whole store was cleared.
-  if (event.key !== null && event.key !== KEY) return;
-  current = event.key === null ? EMPTY : parse(event.newValue);
-  notify();
+  if (event.key !== STORAGE_KEY) return;
+  state = { ...state, lines: parse(event.newValue) };
+  emit();
 }
 
-export function subscribeBag(listener: () => void): () => void {
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
-
-  if (!watching) {
-    window.addEventListener("storage", onStorage);
-    watching = true;
-  }
-
   return () => {
     listeners.delete(listener);
-
-    if (listeners.size === 0 && watching) {
-      window.removeEventListener("storage", onStorage);
-      watching = false;
-    }
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
   };
 }
 
-export function getBag(): readonly BagLine[] {
-  if (current === null) current = load();
-  return current;
+function getSnapshot(): State {
+  load();
+  return state;
 }
 
-export function getServerBag(): readonly BagLine[] {
+function getServerSnapshot(): State {
   return EMPTY;
 }
 
-/** Adds a piece, or tops up its line. Quantity is held at what can be ordered. */
-export function addToBag(line: Omit<BagLine, "qty">, qty = 1) {
-  if (line.max < 1) return;
+/* ---------- Actions ---------- */
 
-  const bag = getBag();
-  const existing = bag.find((item) => item.id === line.id);
-
-  if (existing) {
-    const next = Math.min(existing.qty + qty, line.max);
-    commit(bag.map((item) => (item.id === line.id ? { ...item, ...line, qty: next } : item)));
-    return;
-  }
-
-  commit([...bag, { ...line, qty: Math.min(qty, line.max) }]);
+/** Largest quantity of this product an order can hold. */
+export function maxFor(product: Pick<ShopProduct, "stock">, settings: Pick<ShopSettings, "maxPerLine">) {
+  return Math.max(0, Math.min(product.stock, settings.maxPerLine));
 }
 
-/** Sets a line's quantity. Zero or less removes the line. */
-export function setBagQty(id: string, qty: number) {
-  const bag = getBag();
+export type AddResult = "added" | "limit" | "unavailable";
 
-  if (qty < 1) {
-    commit(bag.filter((item) => item.id !== id));
-    return;
+/**
+ * Adds one of a product. "limit" means the bag already holds as many as can be
+ * ordered; "unavailable" means the piece cannot be bought at all.
+ */
+export function addItem(
+  product: ShopProduct,
+  settings: Pick<ShopSettings, "maxPerLine">,
+): AddResult {
+  const max = maxFor(product, settings);
+  if (product.comingSoon || max < 1) return "unavailable";
+
+  load();
+  const existing = state.lines.find((line) => line.id === product.id);
+
+  if (existing) {
+    if (existing.qty >= max) return "limit";
+    setLines(
+      state.lines.map((line) =>
+        line.id === product.id
+          ? {
+              ...line,
+              name: product.name,
+              format: product.format,
+              kind: product.kind,
+              imageUrl: product.imageUrl,
+              unitPrice: product.price,
+              max,
+              qty: Math.min(line.qty + 1, max),
+            }
+          : line,
+      ),
+    );
+    return "added";
   }
 
-  commit(
-    bag.map((item) =>
-      item.id === id ? { ...item, qty: Math.min(Math.floor(qty), item.max) } : item,
+  setLines([
+    ...state.lines,
+    {
+      id: product.id,
+      name: product.name,
+      format: product.format,
+      kind: product.kind,
+      imageUrl: product.imageUrl,
+      unitPrice: product.price,
+      qty: 1,
+      max,
+    },
+  ]);
+  return "added";
+}
+
+/** Sets a line's quantity. Zero or less removes it. */
+export function setQuantity(id: string, qty: number) {
+  load();
+  if (qty < 1) {
+    setLines(state.lines.filter((line) => line.id !== id));
+    return;
+  }
+  setLines(
+    state.lines.map((line) =>
+      line.id === id ? { ...line, qty: Math.min(Math.floor(qty), line.max) } : line,
     ),
   );
 }
 
-export function removeFromBag(id: string) {
-  commit(getBag().filter((item) => item.id !== id));
+export function removeItem(id: string) {
+  load();
+  setLines(state.lines.filter((line) => line.id !== id));
 }
 
 export function clearBag() {
-  commit(EMPTY);
+  setLines([]);
+}
+
+export function setBagOpen(open: boolean) {
+  load();
+  if (state.open === open) return;
+  state = { ...state, open };
+  emit();
+}
+
+export function openBag() {
+  setBagOpen(true);
+}
+
+export function closeBag() {
+  setBagOpen(false);
+}
+
+/* ---------- Reading ---------- */
+
+export function useBag() {
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  return useMemo(() => {
+    let count = 0;
+    let subtotal = 0;
+    for (const line of snapshot.lines) {
+      count += line.qty;
+      subtotal += line.qty * line.unitPrice;
+    }
+    return { lines: snapshot.lines, open: snapshot.open, count, subtotal };
+  }, [snapshot]);
 }

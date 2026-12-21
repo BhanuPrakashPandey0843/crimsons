@@ -1,4 +1,5 @@
 export const NAV_LINKS = [
+  { label: "shop", href: "#shop" },
   { label: "edition", href: "#edition" },
   { label: "lavanya", href: "#lavanya" },
   { label: "atelier", href: "#atelier" },
@@ -146,6 +147,18 @@ export const ARCHIVE: readonly Product[] = [
     format: "notebook, 128 pages",
   },
 ] as const;
+
+/** Newsletter copy. Placeholder promises until Lavanya confirms what the letter will really hold. */
+export const NEWSLETTER = {
+  title: "the letter",
+  lede: "once a month, a small envelope from Lavanya's studio: new pieces first, one story from the making, and the odd surprise.",
+  promises: [
+    "first look at every new piece",
+    "one story from the making, each month",
+    "early access before the shop opens",
+  ],
+  cadence: "one letter a month, never more.",
+} as const;
 
 export const CREATOR = {
   name: "lavanya",

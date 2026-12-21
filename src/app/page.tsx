@@ -3,6 +3,8 @@ import { Edition } from "@/components/edition/edition";
 import { Hero } from "@/components/hero/hero";
 import { MotionRoot } from "@/components/motion/motion-root";
 import { SiteNav, SkipLink } from "@/components/nav/site-nav";
+import { Newsletter } from "@/components/newsletter/newsletter";
+import { Shop } from "@/components/shop/shop";
 import { Statement } from "@/components/statement/statement";
 
 export default function Home() {
@@ -16,6 +18,8 @@ export default function Home() {
           <Statement />
           <Edition />
           <Archive />
+          <Shop />
+          <Newsletter />
         </MotionRoot>
       </main>
     </>

@@ -3,6 +3,8 @@ import { Bodoni_Moda, Poppins } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { SplashScreen } from "@/components/splash/splash-screen";
+import { BagDrawer } from "@/components/shop/bag-drawer";
+import { getShopSettings } from "@/lib/shop/catalog";
 
 // Primary brand face: Bodoni Moda Regular.
 const bodoniModa = Bodoni_Moda({
@@ -30,7 +32,9 @@ export const viewport: Viewport = {
   themeColor: "#97072b",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const shopSettings = await getShopSettings();
+
   return (
     <html
       lang="en"
@@ -43,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SplashScreen />
         {children}
+        <BagDrawer settings={shopSettings} />
       </body>
     </html>
   );
