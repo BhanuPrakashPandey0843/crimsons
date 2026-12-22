@@ -37,6 +37,10 @@ const SEED_SETTINGS: ShopSettings = {
   locale: "en-IN",
   freeShippingOver: 250000,
   maxPerLine: 10,
+  // PLACEHOLDER: an invented flat rate (paise). Replace with the confirmed charge.
+  shippingFlat: 9900,
+  // Closed on purpose: placeOrder prices an order but does not yet store, charge or email it.
+  ordersOpen: false,
 };
 
 function buildSeedCatalog(): ShopProduct[] {

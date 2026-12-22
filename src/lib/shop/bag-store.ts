@@ -221,3 +221,46 @@ export function useBag() {
     return { lines: snapshot.lines, open: snapshot.open, count, subtotal };
   }, [snapshot]);
 }
+
+/* ---------- Provider-style access ---------- */
+
+/*
+  The names below are the lower-level surface that BagProvider (lib/shop/bag.tsx)
+  builds on. They share this one store, so the bag is the same bag whichever way
+  it is reached.
+*/
+
+export const subscribeBag = subscribe;
+
+/** The lines as a stable array: the same reference until the bag actually changes. */
+export function getBag(): readonly BagLine[] {
+  return getSnapshot().lines;
+}
+
+/** What the server renders: always an empty bag, so hydration never mismatches. */
+export function getServerBag(): readonly BagLine[] {
+  return EMPTY.lines;
+}
+
+/** Adds one of a piece, given the snapshot the bag should remember about it. */
+export function addToBag(line: Omit<BagLine, "qty">) {
+  if (line.max < 1) return;
+
+  load();
+  const existing = state.lines.find((item) => item.id === line.id);
+
+  if (existing) {
+    if (existing.qty >= line.max) return;
+    setLines(
+      state.lines.map((item) =>
+        item.id === line.id ? { ...item, ...line, qty: Math.min(item.qty + 1, line.max) } : item,
+      ),
+    );
+    return;
+  }
+
+  setLines([...state.lines, { ...line, qty: 1 }]);
+}
+
+export const setBagQty = setQuantity;
+export const removeFromBag = removeItem;
