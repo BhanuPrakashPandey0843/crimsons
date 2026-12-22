@@ -160,6 +160,50 @@ export const NEWSLETTER = {
   cadence: "one letter a month, never more.",
 } as const;
 
+export type FooterLink = { label: string; href: string | null };
+
+/**
+ * Footer copy. A link with `href: null` is shown as plain muted text: the page
+ * does not exist yet (legal pages, contact) or the address has not been
+ * confirmed (social channels). Give it an href and it becomes a link, with no
+ * other change. The "on the desk" lines are placeholders for the studio to fill.
+ */
+type FooterContent = {
+  headline: string;
+  note: string;
+  wander: readonly FooterLink[];
+  help: readonly FooterLink[];
+  follow: readonly FooterLink[];
+  desk: readonly { label: string; value: string }[];
+};
+
+export const FOOTER: FooterContent = {
+  headline: "stay a while",
+  note: "made slowly, in one crimson.",
+  wander: [
+    { label: "the edition", href: "#edition" },
+    { label: "more to hold", href: "#archive" },
+    { label: "the counter", href: "#shop" },
+    { label: "the letter", href: "#letter" },
+  ],
+  help: [
+    { label: "shipping and returns", href: null },
+    { label: "contact", href: null },
+    { label: "privacy", href: null },
+    { label: "terms", href: null },
+  ],
+  follow: [
+    { label: "youtube", href: null },
+    { label: "instagram", href: null },
+    { label: "pinterest", href: null },
+  ],
+  desk: [
+    { label: "reading", value: "the quiet hours" },
+    { label: "listening to", value: "rain on a tin roof" },
+    { label: "sketching", value: "print no. 04" },
+  ],
+};
+
 export const CREATOR = {
   name: "lavanya",
   role: "the YouTuber behind the channel",

@@ -1,5 +1,6 @@
 import { Archive } from "@/components/archive/archive";
 import { Edition } from "@/components/edition/edition";
+import { SiteFooter } from "@/components/footer/site-footer";
 import { Hero } from "@/components/hero/hero";
 import { MotionRoot } from "@/components/motion/motion-root";
 import { SiteNav, SkipLink } from "@/components/nav/site-nav";
@@ -22,6 +23,9 @@ export default function Home() {
           <Newsletter />
         </MotionRoot>
       </main>
+      <MotionRoot>
+        <SiteFooter />
+      </MotionRoot>
     </>
   );
 }
